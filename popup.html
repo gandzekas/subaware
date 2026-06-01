@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SubAware</title>
+<style>
+:root{--bg:#0f0f13;--surface:#1a1a24;--surface-hover:#222230;--border:#2a2a3a;--text:#e8e8f0;--text-muted:#8888a0;--accent:#7c5cfc;--accent-hover:#6a4ae0;--danger:#e74c3c;--danger-hover:#c0392b;--warning:#f39c12;--success:#2ecc71;--radius:10px;--radius-sm:6px;--shadow:0 2px 12px rgba(0,0,0,0.3)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:380px;min-height:500px;max-height:600px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);overflow-y:auto}
+.header{padding:18px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.header-left{display:flex;align-items:center;gap:10px}
+.header-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),#a78bfa);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.header h1{font-size:18px;font-weight:700;letter-spacing:-.3px}
+.header-subtitle{font-size:11px;color:var(--text-muted);margin-top:1px}
+.summary-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 20px;border-bottom:1px solid var(--border)}
+.summary-item{text-align:center}
+.summary-value{font-size:20px;font-weight:700;color:var(--accent)}
+.summary-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.summary-item.warning .summary-value{color:var(--warning)}
+.summary-item.danger .summary-value{color:var(--danger)}
+.add-area{padding:14px 20px;border-bottom:1px solid var(--border)}
+.btn-primary{width:100%;padding:10px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-primary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.form-container{padding:16px 20px;border-bottom:1px solid var(--border);background:var(--surface);display:none}
+.form-container.visible{display:block}
+.form-container h3{font-size:14px;font-weight:600;margin-bottom:12px}
+.form-group{margin-bottom:10px}
+.form-group label{display:block;font-size:11px;color:var(--text-muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.form-group input,.form-group select{width:100%;padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:13px;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,92,252,.15)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-actions{display:flex;gap:8px;margin-top:14px}
+.btn-save{flex:1;padding:9px;background:var(--success);color:#fff;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;transition:opacity .2s}
+.btn-save:hover{opacity:.85}
+.btn-save:focus-visible{outline:2px solid var(--success);outline-offset:2px}
+.btn-cancel{padding:9px 16px;background:transparent;color:var(--text-muted);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;cursor:pointer;transition:all .2s}
+.btn-cancel:hover{background:var(--surface-hover);color:var(--text)}
+.btn-cancel:focus-visible{outline:2px solid var(--text-muted);outline-offset:2px}
+.error-msg{color:var(--danger);font-size:12px;margin-top:8px;display:none}
+.error-msg.visible{display:block}
+.list-header{padding:12px 20px 8px;display:flex;align-items:center;justify-content:space-between}
+.list-header h2{font-size:13px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px}
+.sort-select{background:var(--surface);border:1px solid var(--border);color:var(--text-muted);padding:4px 8px;border-radius:var(--radius-sm);font-size:11px;cursor:pointer}
+.sort-select:focus{outline:none;border-color:var(--accent)}
+.sub-list{padding:0 20px 16px}
+.sub-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:8px;position:relative}
+.sub-card:hover{border-color:var(--accent);background:var(--surface-hover)}
+.sub-card.upcoming{border-left:3px solid var(--warning)}
+.sub-card.overdue{border-left:3px solid var(--danger)}
+.sub-card-info{padding-right:60px}
+.sub-card-header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.sub-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.sub-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub-details{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--text-muted)}
+.sub-details span{display:flex;align-items:center;gap:4px}
+.sub-cost{font-weight:600;color:var(--text)}
+.sub-renew-date{font-weight:500}
+.sub-renew-date.warning{color:var(--warning)}
+.sub-renew-date.danger{color:var(--danger)}
+.sub-category{background:var(--bg);padding:2px 8px;border-radius:10px;font-size:11px}
+.sub-card-actions{position:absolute;top:12px;right:12px;display:flex;gap:4px;opacity:0;transition:opacity .2s}
+.sub-card:hover .sub-card-actions,.sub-card:focus-within .sub-card-actions{opacity:1}
+.icon-btn{width:28px;height:28px;border:none;background:var(--bg);color:var(--text-muted);border-radius:var(--radius-sm);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.icon-btn:hover{color:var(--text);background:var(--surface)}
+.icon-btn.delete:hover{color:var(--danger)}
+.icon-btn:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.empty-state{text-align:center;padding:40px 20px}
+.empty-icon{font-size:48px;margin-bottom:12px}
+.empty-state h3{font-size:16px;font-weight:600;margin-bottom:6px}
+.empty-state p{font-size:13px;color:var(--text-muted);line-height:1.5}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface);border:1px solid var(--border);padding:10px 18px;border-radius:20px;font-size:13px;color:var(--text);box-shadow:var(--shadow);opacity:0;transition:all .3s;z-index:100;pointer-events:none;white-space:nowrap}
+.toast.visible{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{border-color:var(--success)}
+.toast.error{border-color:var(--danger)}
+.footer{padding:10px 20px;border-top:1px solid var(--border);text-align:center}
+.footer p{font-size:11px;color:var(--text-muted)}
+body::-webkit-scrollbar{width:6px}
+body::-webkit-scrollbar-track{background:transparent}
+body::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+select option{background:var(--bg);color:var(--text)}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-left">
+    <div class="header-icon" aria-hidden="true">&#x1F4B3;</div>
+    <div>
+      <h1>SubAware</h1>
+      <div class="header-subtitle">Never miss a renewal</div>
+    </div>
+  </div>
+</div>
+<div class="summary-bar" role="region" aria-label="Subscription summary">
+  <div class="summary-item">
+    <div class="summary-value" id="total-count" aria-live="polite">0</div>
+    <div class="summary-label">Active</div>
+  </div>
+  <div class="summary-item warning">
+    <div class="summary-value" id="upcoming-count" aria-live="polite">0</div>
+    <div class="summary-label">Soon</div>
+  </div>
+  <div class="summary-item">
+    <div class="summary-value" id="monthly-total" aria-live="polite">$0</div>
+    <div class="summary-label">Monthly eq.</div>
+  </div>
+</div>
+<div class="add-area">
+  <button class="btn-primary" id="show-form-btn" aria-expanded="false" aria-controls="sub-form">
+    <span aria-hidden="true">+</span> Add Subscription
+  </button>
+</div>
+<div class="form-container" id="sub-form" role="form" aria-labelledby="form-title">
+  <h3 id="form-title">Add Subscription</h3>
+  <input type="hidden" id="edit-id">
+  <div class="form-group">
+    <label for="sub-name">Service Name *</label>
+    <input type="text" id="sub-name" placeholder="e.g. Netflix, Spotify" maxlength="50" autocomplete="off">
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label for="sub-cost">Cost *</label>
+      <input type="number" id="sub-cost" placeholder="9.99" min="0" step="0.01">
+    </div>
+    <div class="form-group">
+      <label for="sub-interval">Interval</label>
+      <select id="sub-interval">
+        <option value="monthly" selected>Monthly</option>
+        <option value="yearly">Yearly</option>
+        <option value="weekly">Weekly</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label for="sub-renewal">Next Renewal Date *</label>
+      <input type="date" id="sub-renewal">
+    </div>
+    <div class="form-group">
+      <label for="sub-category">Category</label>
+      <select id="sub-category">
+        <option value="streaming">&#x1F3AC; Streaming</option>
+        <option value="software">&#x1F4BB; Software</option>
+        <option value="news">&#x1F4F0; News</option>
+        <option value="fitness">&#x1F4AA; Fitness</option>
+        <option value="gaming">&#x1F3AE; Gaming</option>
+        <option value="utilities">&#x1F527; Utilities</option>
+        <option value="other">&#x1F4E6; Other</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-group">
+    <label for="sub-notes">Notes (optional)</label>
+    <input type="text" id="sub-notes" placeholder="Family plan, shared with..." maxlength="200">
+  </div>
+  <div class="error-msg" id="form-error" role="alert"></div>
+  <div class="form-actions">
+    <button class="btn-save" id="save-btn">Save Subscription</button>
+    <button class="btn-cancel" id="form-cancel-btn">Cancel</button>
+  </div>
+</div>
+<div class="list-header">
+  <h2 id="list-heading">Your Subscriptions</h2>
+  <select class="sort-select" id="sort-select" aria-label="Sort subscriptions">
+    <option value="renewal-asc">Soonest first</option>
+    <option value="cost-desc">Highest cost</option>
+    <option value="name-asc">A &rarr; Z</option>
+    <option value="added-desc">Newest</option>
+  </select>
+</div>
+<div class="sub-list" id="sub-list" role="list" aria-labelledby="list-heading"></div>
+<div class="empty-state" id="empty-state" style="display:none;">
+  <div class="empty-icon" aria-hidden="true">&#x1F4CB;</div>
+  <h3>No subscriptions yet</h3>
+  <p>Add your first subscription to start tracking renewals and never get surprised by a charge again.</p>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="footer">
+  <p>SubAware v1.0 &mdash; Data stored in your browser. No bank access needed.</p>
+</div>
+<script src="popup.js"></script>
+</body>
+</html>
